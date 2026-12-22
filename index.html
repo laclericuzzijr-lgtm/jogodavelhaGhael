@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Jogo da velha de Ghael</title>
+<meta name="claude:search" content="Jogo da velha para celular com cara de brinquedo eletrônico portátil (tic-tac-toe). Joga-se contra um robô em três níveis ou em duas pessoas, na regra normal ou infinita, em que a peça mais antiga some. Tem também um jogo de memória com luzes. Aparelho turquesa com botões que acendem em amarelo e coral e sons suaves.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f3f4d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Velha Ghael">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<style>
+:root{color-scheme:dark;--x:#ffd35c;--o:#ff936e;--ink:#0c3440}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#0f3f4d;color:#fff;font:600 16px/1.2 "Baloo 2",ui-rounded,"Trebuchet MS",sans-serif;overflow-x:clip;
+ user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px 16px;
+ --b:clamp(210px,min(100vw - 72px,100dvh - 386px),400px)}
+h1{margin:0;font-size:clamp(27px,8vw,40px);font-weight:800;line-height:1.05;text-align:center}
+#toy{width:min(100%,calc(var(--b) + 72px));min-width:min(100%,320px);background:linear-gradient(#5fcfc8,#3fb0b2);border-radius:38px;padding:14px;
+ box-shadow:inset 0 3px 0 #a5ebe3,inset 0 -8px 0 #2b8d93,0 12px 0 #0a2f3a;display:grid;gap:9px;justify-items:center}
+#screen{width:100%;height:70px;display:flex;align-items:center;gap:10px;background:#12333d;border-radius:22px;padding:6px 12px;box-shadow:inset 0 4px 0 #0b252d}
+#bot{width:62px;flex:none}
+#msg{flex:1;font-size:20px;line-height:1.1}
+#stars{flex:none;text-align:center;font-size:18px;color:var(--x)}
+#stars svg{display:block;width:26px;margin:auto}
+#two{display:grid;gap:2px;font-size:15px;text-align:right}
+#two i{font-style:normal;color:var(--o)}
+#board{width:var(--b);height:var(--b);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:9px;background:#23777f;padding:10px;border-radius:28px;box-shadow:inset 0 5px 0 #1b616a}
+.c{background:#e4f5ef;border-radius:20px;box-shadow:inset 0 -6px 0 #b3d8d1;display:grid;place-items:center;padding:14%;transition:background .35s,box-shadow .35s,opacity .35s}
+.c:active{transform:translateY(2px)}
+.c svg{width:100%;height:100%;overflow:visible;animation:in .3s ease-out}
+.c.x{background:var(--x);box-shadow:inset 0 -6px 0 #dba92f}
+.c.o{background:var(--o);box-shadow:inset 0 -6px 0 #d4683f}
+.c.old{opacity:.5}
+.c.win{animation:up 1.6s ease-in-out infinite}
+.end .c:not(.win){opacity:.55}
+.mem .c{background:color-mix(in srgb,var(--m) 42%,#17434e);box-shadow:none}
+.mem .c.lit{background:var(--m);box-shadow:0 0 0 5px #fff}
+@keyframes in{from{transform:scale(.5);opacity:0}}
+@keyframes up{50%{transform:scale(1.07)}}
+.seg{width:100%;display:flex;gap:4px;background:#23777f;border-radius:16px;padding:3px}
+.seg button{flex:1;min-height:40px;padding:0 2px;border-radius:13px;background:none;font-size:16px}
+.seg [aria-pressed=true]{background:#fff;color:var(--ink)}
+.off{visibility:hidden}
+#foot{width:100%;display:flex;gap:9px}
+#again{flex:1;min-height:50px;border-radius:25px;background:var(--x);color:var(--ink);font-size:21px;font-weight:800;box-shadow:inset 0 -5px 0 #dba92f}
+#snd{width:60px;border-radius:25px;background:#fff;color:var(--ink);box-shadow:inset 0 -5px 0 #b3d8d1;display:grid;place-items:center}
+#snd svg{width:28px}
+#snd[aria-pressed=false] .on,#snd[aria-pressed=true] .no{display:none}
+#sky{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#sky svg{position:absolute;bottom:-50px;width:34px;animation:fly 4.5s ease-out forwards}
+@keyframes fly{15%{opacity:1}to{transform:translateY(-105vh) rotate(50deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#sky{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Jogo da velha de Ghael</h1>
+<div id="toy">
+ <div id="screen">
+  <svg id="bot" viewBox="0 0 62 56" aria-hidden="true"><path d="M31 10V4" stroke="#a5ebe3" stroke-width="4"/><circle cx="31" cy="4" r="4" fill="#ff936e"/><rect y="24" width="62" height="16" rx="7" fill="#3fb0b2"/><rect x="6" y="9" width="50" height="45" rx="16" fill="#a5ebe3"/><path d="M6 38v0a16 16 0 0 0 16 16h18a16 16 0 0 0 16-16q-25 12-50 0" fill="#7cd6d0"/><circle cx="21" cy="28" r="5" fill="#0c3440"/><circle cx="41" cy="28" r="5" fill="#0c3440"/><circle cx="22.500" cy="26" r="1.700" fill="#fff"/><circle cx="42.500" cy="26" r="1.700" fill="#fff"/><path id="mouth" d="M23 39q8 6 16 0" fill="none" stroke="#0c3440" stroke-width="3.500" stroke-linecap="round"/></svg>
+  <div id="msg" role="status" aria-live="polite"></div>
+  <div id="stars"></div>
+ </div>
+ <div id="board"></div>
+ <div class="seg" id="mode"><button data-v="1">1 jogador</button><button data-v="2">2 jogadores</button><button data-v="m">Memória</button></div>
+ <div class="seg" id="rule"><button data-v="n">Normal</button><button data-v="i">Infinito</button></div>
+ <div class="seg" id="lvl"><button data-v="0">Fácil</button><button data-v="1">Médio</button><button data-v="2">Difícil</button></div>
+ <div id="foot"><button id="again">Jogar de novo</button>
+ <button id="snd" aria-label="Som"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v8h5l7 6V4L8 10z" fill="currentColor"/><path class="on" d="M19 10q3 4 0 8M23 6q6 8 0 16"/><path class="no" d="M19 10l7 8M26 10l-7 8"/></svg></button></div>
+</div>
+</main>
+<div id="sky" aria-hidden="true"></div>
+<script>
+{
+const $=i=>document.getElementById(i), KEY='velha-ghael';
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const STAR='<svg viewBox="0 0 24 24"><path d="M12 2l3 6.500 7 .8-5.200 4.800 1.400 7L12 17.600 5.800 21.100l1.400-7L2 9.300l7-.8z" fill="#ffd35c" stroke="#ffd35c" stroke-width="2" stroke-linejoin="round"/></svg>';
+const ART={x:'<svg viewBox="0 0 40 40"><path d="M7 7l26 26M33 7L7 33" stroke="#0c3440" stroke-width="9" stroke-linecap="round"/></svg>',
+ o:'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="#0c3440" stroke-width="9"/></svg>'};
+const MCOL=['#ff936e','#ffd35c','#8edb8a','#6fc9f2','#c3a6f5','#f7a3c4','#5fe0d0','#f4b36a','#a9b8ff'];
+const NOTES=[262,294,330,392,440,523,587,659,784];
+
+// Configuração e placar ficam guardados no aparelho.
+let S={mode:'1',rule:'n',lvl:'0',snd:true,stars:0,p2:[0,0],first:'x',best:0,g:null};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+// G.x e G.o são as casas de cada jogador, da peça mais antiga para a mais nova.
+let G, busy=false, run=0, seq=[], pos=0;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+let ac;
+function tone(f,at=0,len=.35){
+ if(!S.snd)return;
+ try{
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state!=='running')ac.resume();
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;
+  o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.14,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+len);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len);
+ }catch(e){}
+}
+const tune=a=>a.forEach((f,i)=>tone(f,i*.16,.5));
+
+const other=p=>p==='x'?'o':'x';
+const free=g=>[0,1,2,3,4,5,6,7,8].filter(i=>!g.x.includes(i)&&!g.o.includes(i));
+const line=a=>LINES.find(l=>l.every(i=>a.includes(i)));
+function play(g,p,i,inf){
+ const a=[...g[p],i]; if(inf&&a.length>3)a.shift();
+ return {x:g.x,o:g.o,[p]:a};
+}
+function score(g,p,d,a,b,inf){ // negamax com poda: valor para quem joga agora
+ if(line(g[other(p)]))return -10-d;
+ const f=free(g); if(!f.length||!d)return 0;
+ for(const i of f){
+  a=Math.max(a,-score(play(g,p,i,inf),other(p),d-1,-b,-a,inf)); if(a>=b)break;
+ }
+ return a;
+}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function robot(g,lvl,inf){
+ const f=free(g);
+ if(lvl==='0')return pick(f);
+ if(lvl==='1'){
+  const w=f.find(i=>line(play(g,'o',i,inf).o)); if(w!==undefined)return w;
+  const b=f.find(i=>line(play(g,'x',i,inf).x)); if(b!==undefined&&Math.random()<.7)return b;
+  return pick(f);
+ }
+ const d=inf?8:9, v=f.map(i=>-score(play(g,'o',i,inf),'x',d-1,-99,99,inf)), m=Math.max(...v);
+ return pick(f.filter((_,k)=>v[k]===m));
+}
+
+$('board').innerHTML=MCOL.map((c,i)=>`<button class="c" id="c${i}" style="--m:${c}"></button>`).join('');
+const cells=[...document.querySelectorAll('.c')], shown=Array(9).fill('');
+const say=(t,happy)=>{$('msg').textContent=t;$('mouth').setAttribute('d',happy?'M22 37q9 13 18 0z':'M23 39q8 6 16 0')};
+const inf=()=>S.rule==='i';
+
+function draw(){
+ const mem=S.mode==='m', w=!mem&&(line(G.x)||line(G.o));
+ $('board').className=(mem?'mem':'')+(!mem&&G.end?' end':'');
+ cells.forEach((c,i)=>{
+  const p=mem?'':G.x.includes(i)?'x':G.o.includes(i)?'o':'';
+  const old=p&&inf()&&!G.end&&G.turn===p&&G[p].length===3&&G[p][0]===i;
+  c.className='c '+p+(old?' old':'')+(w&&w.includes(i)?' win':'');
+  if(shown[i]!==p){c.innerHTML=p?ART[p]:'';shown[i]=p}
+  c.setAttribute('aria-label',`Casa ${i+1}`+(p?`, ${p.toUpperCase()}`:''));
+ });
+ for(const k of ['mode','rule','lvl'])$(k).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S[k]));
+ $('rule').classList.toggle('off',mem);$('lvl').classList.toggle('off',S.mode!=='1');
+ $('snd').setAttribute('aria-pressed',S.snd);
+ $('stars').innerHTML=S.mode==='2'?`<div id="two"><span>Ghael ${+S.p2[0]}</span><i>Amigo ${+S.p2[1]}</i></div>`:STAR+(mem?+S.best:+S.stars);
+}
+function turnMsg(){
+ if(S.mode==='1')say(G.turn==='x'?'Sua vez, Ghael!':'O robô está pensando…');
+ else say(G.turn==='x'?'Vez do Ghael':'Vez do amigo');
+}
+function party(){
+ $('sky').innerHTML=Array.from({length:12},(_,i)=>STAR.replace('<svg',`<svg style="left:${4+i*8}%;animation-delay:${(i*5%12)*.12}s;opacity:0"`)).join('');
+}
+function start(){
+ const r=++run; busy=false; $('sky').innerHTML='';
+ if(S.mode==='m'){G=null;S.g=null;seq=[];$('again').textContent='Começar de novo';draw();save();return grow(r)}
+ $('again').textContent='Jogar de novo';
+ G={x:[],o:[],turn:S.mode==='2'?S.first:'x',end:false};S.g=G;draw();turnMsg();save();
+}
+function move(i){
+ const p=G.turn; G={...play(G,p,i,inf()),turn:other(p),end:false};
+ tone(p==='x'?523:392);
+ const won=line(G[p]);
+ if(won||!free(G).length){
+  G.end=true;
+  if(S.mode==='2')S.first=other(S.first);
+  if(!won){say('Empatou! Muito bem!',true);tune([392,440,523])}
+  else if(S.mode==='1'&&p==='o'){say('Quase! Vamos outra vez?');tune([440,392])}
+  else{
+   if(S.mode==='1'){S.stars++;say('Você ganhou, Ghael!',true)}
+   else{S.p2[p==='x'?0:1]++;say(p==='x'?'Ghael ganhou!':'O amigo ganhou!',true)}
+   tune([523,659,784,1047]);party();
+  }
+ }else turnMsg();
+ S.g=G;draw();save();
+}
+async function machine(){
+ const r=run; busy=true; await wait(800); if(r!==run)return;
+ const i=robot(G,S.lvl,inf()); busy=false; move(i);
+}
+// Memória: a sequência cresce; ao errar, repete a mesma.
+async function light(i,ms){cells[i].classList.add('lit');tone(NOTES[i],0,.5);await wait(ms);cells[i].classList.remove('lit')}
+async function show(r){
+ busy=true;pos=0;await wait(1100);if(r!==run)return;
+ say('Olhe as luzes…');
+ for(const i of seq){await wait(260);if(r!==run)return;await light(i,560);if(r!==run)return}
+ busy=false;say('Agora é você!');
+}
+function grow(r){
+ let n;do n=Math.floor(Math.random()*9);while(n===seq[seq.length-1]);
+ seq.push(n);say(seq.length===1?'Vamos lembrar as luzes!':`Muito bem! Agora ${seq.length} luzes`,true);return show(r);
+}
+function memTap(i){
+ const r=run;light(i,260);
+ if(i!==seq[pos]){say('Quase! Olhe de novo');return show(r)}
+ if(++pos===seq.length){if(seq.length>S.best){S.best=seq.length;save();draw();cells[i].classList.add('lit')}grow(r)}
+}
+$('board').addEventListener('click',e=>{
+ const c=e.target.closest('.c'); if(!c||busy)return; const i=cells.indexOf(c);
+ if(S.mode==='m')return memTap(i);
+ if(G.end||!free(G).includes(i))return;
+ move(i); if(S.mode==='1'&&!G.end)machine();
+});
+for(const k of ['mode','rule','lvl'])$(k).addEventListener('click',e=>{const b=e.target.closest('button');if(b&&S[k]!==b.dataset.v){S[k]=b.dataset.v;start()}});
+$('again').addEventListener('click',start);
+$('snd').addEventListener('click',()=>{S.snd=!S.snd;if(!S.snd&&ac)ac.suspend();$('snd').setAttribute('aria-pressed',S.snd);save();tone(523)});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+if(S.mode!=='m'&&S.g&&!S.g.end){G=S.g;draw();turnMsg();if(S.mode==='1'&&G.turn==='o')machine()}else start();
+// Funciona sem internet quando instalado pelo GitHub Pages.
+if(/github\.io$|^localhost$/.test(location.hostname)&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
