@@ -9,5 +9,7 @@ self.addEventListener('fetch',e=>{
   return r;
  });
  e.waitUntil(net.catch(()=>{}));
+ // O nome e o ícone do aplicativo vêm sempre da versão nova, se houver internet.
+ if(e.request.url.endsWith('.webmanifest'))return e.respondWith(net.catch(()=>caches.match(e.request)));
  e.respondWith(caches.match(e.request,{ignoreSearch:e.request.mode==='navigate'}).then(r=>r||net));
 });
