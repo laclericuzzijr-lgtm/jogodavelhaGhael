@@ -27,11 +27,27 @@ h1{margin:0;font-size:clamp(27px,8vw,40px);font-weight:800;line-height:1.05;text
  box-shadow:inset 0 3px 0 #a5ebe3,inset 0 -8px 0 #2b8d93,0 12px 0 #0a2f3a;display:grid;gap:9px;justify-items:center}
 #screen{width:100%;height:70px;display:flex;align-items:center;gap:10px;background:#12333d;border-radius:22px;padding:6px 12px;box-shadow:inset 0 4px 0 #0b252d}
 #bot{width:62px;flex:none}
-#msg{flex:1;font-size:20px;line-height:1.1}
+#msg{flex:1;overflow-wrap:anywhere;font-size:20px;line-height:1.1}
 #stars{flex:none;text-align:center;font-size:18px;color:var(--x)}
 #stars svg{display:block;width:26px;margin:auto}
-#two{display:grid;gap:2px;font-size:15px;text-align:right}
-#two i{font-style:normal;color:var(--o)}
+#pen{flex:none;width:44px;height:44px;border-radius:15px;background:#23606a;display:grid;place-items:center}
+.pen{width:20px;flex:none}
+#slot{width:100%;display:grid}
+#slot>*{grid-area:1/1}
+#two{display:flex;gap:8px}
+#two button{flex:1;display:flex;align-items:center;gap:5px;min-height:46px;padding:0 9px;border-radius:16px;background:var(--x);color:var(--ink);font-size:16px}
+#two #n2{background:var(--o)}
+#two span{flex:1;text-align:left;line-height:1;overflow-wrap:anywhere}
+#two b{font-size:21px}
+#two .pen{width:15px}
+dialog{width:min(100% - 32px,360px);margin:24px auto auto;border:0;border-radius:28px;padding:18px;background:#fff;color:var(--ink);box-shadow:0 0 0 5px #3fb0b2}
+dialog::backdrop{background:#0a2f3acc}
+dialog h2{margin:0 0 10px;font-size:25px}
+dialog label{display:block;margin-bottom:12px;font-size:17px}
+dialog input{display:block;width:100%;height:52px;margin-top:4px;padding:0 14px;border:4px solid var(--x);border-radius:16px;background:#fff;color:var(--ink);font:inherit;font-size:21px;user-select:text;-webkit-user-select:text}
+dialog #in2{border-color:var(--o)}
+dialog input:focus{outline:3px solid var(--ink)}
+#ok{width:100%;min-height:50px;border-radius:25px;background:var(--x);font-size:20px;font-weight:800}
 #board{width:var(--b);height:var(--b);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:9px;background:#23777f;padding:10px;border-radius:28px;box-shadow:inset 0 5px 0 #1b616a}
 .c{background:#e4f5ef;border-radius:20px;box-shadow:inset 0 -6px 0 #b3d8d1;display:grid;place-items:center;padding:14%;transition:background .35s,box-shadow .35s,opacity .35s}
 .c:active{transform:translateY(2px)}
@@ -55,7 +71,7 @@ h1{margin:0;font-size:clamp(27px,8vw,40px);font-weight:800;line-height:1.05;text
 #snd svg{width:28px}
 #snd[aria-pressed=false] .on,#snd[aria-pressed=true] .no{display:none}
 #inst{position:fixed;left:12px;right:12px;bottom:12px;max-width:440px;margin:auto;display:flex;gap:8px;padding:12px;border-radius:26px;background:#fff;color:var(--ink);box-shadow:0 0 0 4px #0a2f3a}
-#inst[hidden]{display:none}
+#inst[hidden],#pen[hidden],#stars[hidden]{display:none}
 #inst button{min-height:48px;border-radius:20px;background:#d5ebe6;padding:0 16px;font-size:18px}
 #inst #yes{flex:1;background:var(--x);font-weight:800}
 #sky{position:fixed;inset:0;pointer-events:none;overflow:hidden}
@@ -72,16 +88,24 @@ h1{margin:0;font-size:clamp(27px,8vw,40px);font-weight:800;line-height:1.05;text
   <svg id="bot" viewBox="0 0 62 56" aria-hidden="true"><path d="M31 10V4" stroke="#a5ebe3" stroke-width="4"/><circle cx="31" cy="4" r="4" fill="#ff936e"/><rect y="24" width="62" height="16" rx="7" fill="#3fb0b2"/><rect x="6" y="9" width="50" height="45" rx="16" fill="#a5ebe3"/><path d="M6 38v0a16 16 0 0 0 16 16h18a16 16 0 0 0 16-16q-25 12-50 0" fill="#7cd6d0"/><circle cx="21" cy="28" r="5" fill="#0c3440"/><circle cx="41" cy="28" r="5" fill="#0c3440"/><circle cx="22.500" cy="26" r="1.700" fill="#fff"/><circle cx="42.500" cy="26" r="1.700" fill="#fff"/><path id="mouth" d="M23 39q8 6 16 0" fill="none" stroke="#0c3440" stroke-width="3.500" stroke-linecap="round"/></svg>
   <div id="msg" role="status" aria-live="polite"></div>
   <div id="stars"></div>
+  <button id="pen" aria-label="Trocar os nomes"><svg class="pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></button>
  </div>
  <div id="board"></div>
  <div class="seg" id="mode"><button data-v="1">1 jogador</button><button data-v="2">2 jogadores</button><button data-v="m">Memória</button></div>
  <div class="seg" id="rule"><button data-v="n">Normal</button><button data-v="i">Infinito</button></div>
- <div class="seg" id="lvl"><button data-v="0">Fácil</button><button data-v="1">Médio</button><button data-v="2">Difícil</button></div>
+ <div id="slot"><div class="seg" id="lvl"><button data-v="0">Fácil</button><button data-v="1">Médio</button><button data-v="2">Difícil</button></div>
+  <div id="two"><button id="n1" aria-label=""><span></span><b></b><svg class="pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></button><button id="n2" aria-label=""><span></span><b></b><svg class="pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></button></div></div>
  <div id="foot"><button id="again">Jogar de novo</button>
  <button id="snd" aria-label="Som"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v8h5l7 6V4L8 10z" fill="currentColor"/><path class="on" d="M19 10q3 4 0 8M23 6q6 8 0 16"/><path class="no" d="M19 10l7 8M26 10l-7 8"/></svg></button></div>
 </div>
 </main>
 <div id="sky" aria-hidden="true"></div>
+<dialog id="dlg" aria-labelledby="dt">
+ <h2 id="dt">Quem vai jogar?</h2>
+ <label>Primeiro jogador (X)<input id="in1" maxlength="10" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" placeholder="Ghael"></label>
+ <label>Segundo jogador (O)<input id="in2" maxlength="10" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Amigo"></label>
+ <button id="ok">Pronto</button>
+</dialog>
 <div id="inst" hidden><button id="yes">Instalar o jogo</button><button id="later">Agora não</button></div>
 <script>
 {
@@ -94,7 +118,7 @@ const MCOL=['#ff936e','#ffd35c','#8edb8a','#6fc9f2','#c3a6f5','#f7a3c4','#5fe0d0
 const NOTES=[262,294,330,392,440,523,587,659,784];
 
 // Configuração e placar ficam guardados no aparelho.
-let S={mode:'1',rule:'n',lvl:'0',snd:true,stars:0,p2:[0,0],first:'x',best:0,g:null};
+let S={mode:'1',rule:'n',lvl:'0',snd:true,stars:0,p2:[0,0],first:'x',best:0,g:null,names:['Ghael','Amigo']};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
@@ -161,11 +185,14 @@ function draw(){
  for(const k of ['mode','rule','lvl'])$(k).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S[k]));
  $('rule').classList.toggle('off',mem);$('lvl').classList.toggle('off',S.mode!=='1');
  $('snd').setAttribute('aria-pressed',S.snd);
- $('stars').innerHTML=S.mode==='2'?`<div id="two"><span>Ghael ${+S.p2[0]}</span><i>Amigo ${+S.p2[1]}</i></div>`:STAR+(mem?+S.best:+S.stars);
+ $('stars').innerHTML=STAR+(mem?+S.best:+S.stars);
+ const duo=S.mode==='2'; $('stars').hidden=$('pen').hidden=duo; $('two').classList.toggle('off',!duo);
+ [1,2].forEach(n=>{const b=$('n'+n);b.children[0].textContent=S.names[n-1];b.children[1].textContent=S.p2[n-1];
+  b.setAttribute('aria-label',`${S.names[n-1]}, ${S.p2[n-1]} pontos. Trocar o nome`)});
 }
 function turnMsg(){
- if(S.mode==='1')say(G.turn==='x'?'Sua vez, Ghael!':'O robô está pensando…');
- else say(G.turn==='x'?'Vez do Ghael':'Vez do amigo');
+ if(S.mode==='1')say(G.turn==='x'?`Sua vez, ${S.names[0]}!`:'O robô está pensando…');
+ else say(`Vez de ${S.names[G.turn==='x'?0:1]}`);
 }
 function party(){
  $('sky').innerHTML=Array.from({length:12},(_,i)=>STAR.replace('<svg',`<svg style="left:${4+i*8}%;animation-delay:${(i*5%12)*.12}s;opacity:0"`)).join('');
@@ -186,8 +213,8 @@ function move(i){
   if(!won){say('Empatou! Muito bem!',true);tune([392,440,523])}
   else if(S.mode==='1'&&p==='o'){say('Quase! Vamos outra vez?');tune([440,392])}
   else{
-   if(S.mode==='1'){S.stars++;say('Você ganhou, Ghael!',true)}
-   else{S.p2[p==='x'?0:1]++;say(p==='x'?'Ghael ganhou!':'O amigo ganhou!',true)}
+   if(S.mode==='1'){S.stars++;say(`Você ganhou, ${S.names[0]}!`,true)}
+   else{S.p2[p==='x'?0:1]++;say(`${S.names[p==='x'?0:1]} ganhou!`,true)}
    tune([523,659,784,1047]);party();
   }
  }else turnMsg();
@@ -223,7 +250,26 @@ $('board').addEventListener('click',e=>{
 for(const k of ['mode','rule','lvl'])$(k).addEventListener('click',e=>{const b=e.target.closest('button');if(b&&S[k]!==b.dataset.v){S[k]=b.dataset.v;start()}});
 $('again').addEventListener('click',start);
 $('snd').addEventListener('click',()=>{S.snd=!S.snd;if(!S.snd&&ac)ac.suspend();$('snd').setAttribute('aria-pressed',S.snd);save();tone(523)});
-document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('contextmenu',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});
+
+// Nomes dos jogadores, até 10 letras. Em branco, volta o nome padrão.
+function askNames(n){
+ $('in1').value=S.names[0];$('in2').value=S.names[1];
+ $('dlg').showModal();$('in'+n).focus();$('in'+n).select();
+}
+function saveNames(){
+ const v=[$('in1').value.trim().slice(0,10)||'Ghael',$('in2').value.trim().slice(0,10)||'Amigo'];
+ $('dlg').close();
+ if(v[0]===S.names[0]&&v[1]===S.names[1])return;
+ S.names=v;S.p2=[0,0];save();draw(); // gente nova, placar novo
+ if(G&&!G.end)turnMsg();
+}
+$('pen').addEventListener('click',()=>askNames(1));
+$('n1').addEventListener('click',()=>askNames(1));
+$('n2').addEventListener('click',()=>askNames(2));
+$('ok').addEventListener('click',saveNames);
+$('in1').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('in2').focus();$('in2').select()}});
+$('in2').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveNames()}});
 
 if(S.mode!=='m'&&S.g&&!S.g.end){G=S.g;draw();turnMsg();if(S.mode==='1'&&G.turn==='o')machine()}else start();
 // O navegador avisa quando o jogo pode ser instalado como aplicativo.
